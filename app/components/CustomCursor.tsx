@@ -4,20 +4,24 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 
 // ─── Tuning knobs ────────────────────────────────────────────
-const SPARKLE_DISTANCE = 24;       // px between two sparkle spawns
-const SPARKLE_POOL_SIZE = 30;      // max simultaneous particles
-const SPARKLE_LIFETIME_MIN = 0.5;  // seconds
-const SPARKLE_LIFETIME_MAX = 0.9;
-const SPARKLE_SIZE_MIN = 3;        // px
-const SPARKLE_SIZE_MAX = 7;
-const SPARKLE_DRIFT = 35;          // max px drift on each axis
-const SPARKLE_GRAVITY = 20;        // px downward pull
+const SPARKLE_DISTANCE = 18;       // px between two sparkle spawns (lower = more dense)
+const SPARKLE_SCROLL_INTERVAL = 50; // ms throttle between scroll sparkles
+const SPARKLE_POOL_SIZE = 45;      // max simultaneous particles
+const SPARKLE_LIFETIME_MIN = 0.6;  // seconds
+const SPARKLE_LIFETIME_MAX = 1.2;
+const SPARKLE_SIZE_MIN = 10;       // px
+const SPARKLE_SIZE_MAX = 28;
+const SPARKLE_DRIFT = 50;          // max px drift on each axis
+const SPARKLE_GRAVITY = 25;        // px downward pull
+const SPARKLE_GLOW = "drop-shadow(0 0 6px currentColor) drop-shadow(0 0 14px currentColor)";
 const SPARKLE_COLORS = [
   "#facc15", // yellow-400
   "#fde68a", // amber-200
   "#fef9c3", // yellow-100
   "#ffffff",
   "#f59e0b", // amber-500
+  "#facc15",
+  "#fde68a",
 ];
 
 const DOT_GLOW = "0 0 8px 2px rgba(250,204,21,0.6), 0 0 20px 4px rgba(250,204,21,0.25)";
@@ -32,11 +36,11 @@ function createSparkleSVG(): SVGSVGElement {
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("fill", "currentColor");
   svg.style.cssText =
-    "position:fixed;top:0;left:0;pointer-events:none;z-index:9997;will-change:transform,opacity;";
+    `position:fixed;top:0;left:0;pointer-events:none;z-index:9997;will-change:transform,opacity;filter:${SPARKLE_GLOW};`;
   const path = document.createElementNS(ns, "path");
   path.setAttribute(
     "d",
-    "M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z"
+    "M12 0 L13.5 9 L12 7.5 L10.5 9 L12 0 Z M24 12 L15 13.5 L16.5 12 L15 10.5 L24 12 Z M12 24 L10.5 15 L12 16.5 L13.5 15 L12 24 Z M0 12 L9 10.5 L7.5 12 L9 13.5 L0 12 Z"
   );
   svg.appendChild(path);
   return svg;
@@ -92,6 +96,8 @@ export default function CustomCursor() {
     function showCursor() {
       if (visible || !insidePage) return;
       visible = true;
+      gsap.killTweensOf(dot, "opacity,scale");
+      gsap.killTweensOf(ring, "opacity,scale");
       gsap.set(dot, { opacity: 1, scale: 1 });
       gsap.set(ring, { opacity: 1, scale: 1 });
     }
@@ -161,8 +167,8 @@ export default function CustomCursor() {
         y: cy,
         xPercent: -50,
         yPercent: -50,
-        opacity: 0.7 + Math.random() * 0.3,
-        scale: 0.5 + Math.random() * 0.5,
+        opacity: 0.85 + Math.random() * 0.15,
+        scale: 0.7 + Math.random() * 0.6,
         rotation: Math.random() * 360,
       });
       gsap.to(el, {
@@ -172,14 +178,21 @@ export default function CustomCursor() {
         scale: 0,
         rotation: `+=${rotation}`,
         duration: life,
-        ease: "power2.out",
+        ease: "power1.out",
         overwrite: true,
       });
     }
 
+    // ── Cursor position tracking ────────────────────────
+    let cursorX = 0;
+    let cursorY = 0;
+
     // ── Mouse events ──────────────────────────────────────
     const onMouseMove = (e: MouseEvent) => {
       insidePage = true;
+      cursorX = e.clientX;
+      cursorY = e.clientY;
+
       if (needsTeleport) {
         needsTeleport = false;
         teleportTo(e.clientX, e.clientY);
@@ -198,6 +211,16 @@ export default function CustomCursor() {
         lastSparkleX = e.clientX;
         lastSparkleY = e.clientY;
       }
+    };
+
+    // ── Scroll sparkles ───────────────────────────────────
+    let lastScrollSparkle = 0;
+    const onScroll = () => {
+      if (!visible || reduced) return;
+      const now = performance.now();
+      if (now - lastScrollSparkle < SPARKLE_SCROLL_INTERVAL) return;
+      lastScrollSparkle = now;
+      emitSparkle(cursorX, cursorY);
     };
 
     const onMouseOver = (e: MouseEvent) => {
@@ -230,6 +253,7 @@ export default function CustomCursor() {
     };
 
     window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("mouseover", onMouseOver);
     document.addEventListener("mouseout", onMouseOut);
     window.addEventListener("mousedown", onMouseDown);
@@ -240,6 +264,7 @@ export default function CustomCursor() {
 
     return () => {
       window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("mouseover", onMouseOver);
       document.removeEventListener("mouseout", onMouseOut);
       window.removeEventListener("mousedown", onMouseDown);
