@@ -1,11 +1,36 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import gsap from "gsap";
 
 const stats = [
-  { value: "50+", label: "Projets livrés" },
-  { value: "5 ans", label: "Développement web" },
-  { value: "02", label: "Pays servis" },
+  { end: 50, suffix: "+", label: "Projets livrés" },
+  { end: 5, suffix: " ans", label: "Développement web" },
+  { end: 2, suffix: "", pad: 2, label: "Pays servis" },
 ];
+
+function CountUp({ end, suffix = "", pad = 0 }: { end: number; suffix?: string; pad?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const el = ref.current!;
+    const obj = { val: 0 };
+    gsap.to(obj, {
+      val: end,
+      duration: 2,
+      delay: 0.6,
+      ease: "power2.out",
+      onUpdate: () => {
+        const n = Math.round(obj.val);
+        el.textContent = (pad > 0 ? String(n).padStart(pad, "0") : String(n)) + suffix;
+      },
+    });
+  }, [end, suffix, pad]);
+
+  return <span ref={ref}>{(pad > 0 ? "0".repeat(pad) : "0") + suffix}</span>;
+}
 
 export default function HeroSection() {
   return (
@@ -95,10 +120,12 @@ export default function HeroSection() {
             </a>
           </div>
 
-          <div data-animate="hero-stats" className="flex items-start gap-6 sm:gap-10">
-            {stats.map(({ value, label }) => (
+          <div data-animate="hero-stats" className="flex items-start gap-6 sm:gap-10 opacity-0">
+            {stats.map(({ end, suffix, pad, label }) => (
               <div key={label}>
-                <p className="text-white text-xl sm:text-2xl font-bold">{value}</p>
+                <p className="text-white text-xl sm:text-2xl font-bold">
+                  <CountUp end={end} suffix={suffix} pad={pad} />
+                </p>
                 <p className="text-zinc-400 lg:text-zinc-500 text-[11px] sm:text-xs mt-1">{label}</p>
               </div>
             ))}
