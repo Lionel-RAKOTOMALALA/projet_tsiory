@@ -89,7 +89,7 @@ export default function ProjectsSection() {
     active === "Tous" ? projects : projects.filter((p) => p.category.includes(active));
 
   return (
-    <section id="projects" className="py-20">
+    <div className="py-20">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
 
         {/* Header */}
@@ -179,6 +179,6 @@ export default function ProjectsSection() {
         </div>
 
       </div>
-    </section>
+    </div>
   );
 }

@@ -7,6 +7,7 @@ import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 import AnimationProvider from "./components/AnimationProvider";
+import ParallaxSection from "./components/ParallaxSection";
 import Link from "next/link";
 
 const socials = [
@@ -51,7 +52,9 @@ const socials = [
 export default function Home() {
   return (
     <main className="flex-1 pt-16">
-      <HeroSection />
+      <ParallaxSection contentSpeed={0.1} className="min-h-[calc(100svh-4rem)]">
+        <HeroSection />
+      </ParallaxSection>
       <div className="max-w-7xl mx-auto px-8 py-8">
         <p className="text-zinc-600 text-[10px] uppercase tracking-[0.2em] mb-3">
           Suivez-moi sur
@@ -72,9 +75,13 @@ export default function Home() {
         </div>
       </div>
       <SkillsSection />
-      <ProjectsSection />
+      <ParallaxSection id="projects" contentSpeed={0.15} bgSpeed={0.4}>
+        <ProjectsSection />
+      </ParallaxSection>
       <ExperienceSection />
-      <AboutSection />
+      <ParallaxSection id="about" contentSpeed={0.15}>
+        <AboutSection />
+      </ParallaxSection>
       <ContactSection />
       <Footer />
       <ScrollToTop />

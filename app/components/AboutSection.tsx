@@ -9,7 +9,7 @@ const stats = [
 
 export default function AboutSection() {
   return (
-    <section id="about" className="py-16 sm:py-24">
+    <div className="py-16 sm:py-24">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col lg:flex-row gap-10 lg:gap-16 items-start">
 
         {/* Left column */}
@@ -84,6 +84,6 @@ export default function AboutSection() {
         </div>
 
       </div>
-    </section>
+    </div>
   );
 }

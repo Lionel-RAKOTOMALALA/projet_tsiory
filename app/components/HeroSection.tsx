@@ -9,7 +9,7 @@ const stats = [
 
 export default function HeroSection() {
   return (
-    <section className="relative min-h-[calc(100svh-4rem)] lg:h-[calc(100vh-4rem)] flex overflow-hidden">
+    <div className="relative min-h-[calc(100svh-4rem)] lg:h-[calc(100vh-4rem)] flex overflow-hidden">
 
       {/* Mobile / tablet background image */}
       <div className="absolute inset-0 lg:hidden">
@@ -163,7 +163,7 @@ export default function HeroSection() {
         </div>
 
       </div>
-    </section>
+    </div>
   );
 }
 

@@ -16,14 +16,16 @@ function animateHero() {
     .fromTo("[data-animate='hero-badge']", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.8, ease: "back.out(1.7)" }, "-=0.4");
 }
 
-function scrollReveal(selector: string, from: gsap.TweenVars, to: gsap.TweenVars) {
+function scrubReveal(selector: string, from: gsap.TweenVars, to: gsap.TweenVars) {
   gsap.utils.toArray<HTMLElement>(selector).forEach((el) => {
     gsap.fromTo(el, from, {
       ...to,
+      ease: "none",
       scrollTrigger: {
         trigger: el,
         start: "top 90%",
-        toggleActions: "play none none none",
+        end: "top 60%",
+        scrub: 1,
       },
     });
   });
@@ -33,94 +35,106 @@ export default function AnimationProvider() {
   useEffect(() => {
     animateHero();
 
-    scrollReveal(
+    scrubReveal(
       "[data-animate='section-header']",
       { opacity: 0, y: 40 },
-      { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }
+      { opacity: 1, y: 0 }
     );
 
-    // Skill cards (compétences) — play/reverse au scroll
     gsap.utils.toArray<HTMLElement>("[data-animate='skill-card']").forEach((el, i) => {
       gsap.fromTo(el,
         { opacity: 0, y: 30 },
         {
-          opacity: 1, y: 0, duration: 0.5, ease: "power3.out",
+          opacity: 1, y: 0, ease: "none",
           delay: (i % 3) * 0.1,
           scrollTrigger: {
             trigger: el,
             start: "top 92%",
-            end: "top 20%",
-            toggleActions: "play reverse play reverse",
+            end: "top 60%",
+            scrub: 1,
           },
         }
       );
     });
 
-    // Project cards — play once
     gsap.utils.toArray<HTMLElement>("[data-animate='card']").forEach((el, i) => {
       gsap.fromTo(el,
         { opacity: 0, y: 30 },
         {
-          opacity: 1, y: 0, duration: 0.5, ease: "power3.out",
+          opacity: 1, y: 0, ease: "none",
           delay: (i % 2) * 0.1,
-          scrollTrigger: { trigger: el, start: "top 92%", toggleActions: "play none none none" },
-        }
-      );
-    });
-
-    // Timeline (expérience) — play/reverse au scroll
-    gsap.utils.toArray<HTMLElement>("[data-animate='timeline']").forEach((el, i) => {
-      gsap.fromTo(el,
-        { opacity: 0, x: -20 },
-        {
-          opacity: 1, x: 0, duration: 0.5, ease: "power3.out",
-          delay: i * 0.05,
           scrollTrigger: {
             trigger: el,
             start: "top 92%",
-            end: "top 20%",
-            toggleActions: "play reverse play reverse",
+            end: "top 60%",
+            scrub: 1,
           },
         }
       );
     });
 
-    scrollReveal(
+    gsap.utils.toArray<HTMLElement>("[data-animate='timeline']").forEach((el, i) => {
+      gsap.fromTo(el,
+        { opacity: 0, x: -20 },
+        {
+          opacity: 1, x: 0, ease: "none",
+          delay: i * 0.05,
+          scrollTrigger: {
+            trigger: el,
+            start: "top 92%",
+            end: "top 60%",
+            scrub: 1,
+          },
+        }
+      );
+    });
+
+    scrubReveal(
       "[data-animate='quote']",
       { opacity: 0, y: 30 },
-      { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }
+      { opacity: 1, y: 0 }
     );
 
     gsap.utils.toArray<HTMLElement>("[data-animate='contact-item']").forEach((el, i) => {
       gsap.fromTo(el,
         { opacity: 0, y: 15 },
         {
-          opacity: 1, y: 0, duration: 0.4, ease: "power3.out",
+          opacity: 1, y: 0, ease: "none",
           delay: i * 0.08,
-          scrollTrigger: { trigger: el, start: "top 95%", toggleActions: "play none none none" },
+          scrollTrigger: {
+            trigger: el,
+            start: "top 95%",
+            end: "top 70%",
+            scrub: 1,
+          },
         }
       );
     });
 
-    scrollReveal(
+    scrubReveal(
       "[data-animate='form']",
       { opacity: 0, y: 25 },
-      { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }
+      { opacity: 1, y: 0 }
     );
 
-    scrollReveal(
+    scrubReveal(
       "[data-animate='stats-grid']",
       { opacity: 0, y: 25 },
-      { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }
+      { opacity: 1, y: 0 }
     );
 
     gsap.utils.toArray<HTMLElement>("[data-animate='social']").forEach((el, i) => {
       gsap.fromTo(el,
         { opacity: 0, scale: 0.5 },
         {
-          opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.7)",
+          opacity: 1, scale: 1, ease: "none",
           delay: i * 0.06,
-          scrollTrigger: { trigger: el, start: "top 95%", toggleActions: "play none none none" },
+          scrollTrigger: {
+            trigger: el,
+            start: "top 95%",
+            end: "top 75%",
+            scrub: 1,
+          },
         }
       );
     });
